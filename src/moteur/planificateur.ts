@@ -99,7 +99,64 @@ export function planifier(
     if (!meilleur) meilleur = p;
     else if (priorite === "rapide" ? note(p) < note(meilleur) : duree(p) <= duree(meilleur) && actions(p) <= actions(meilleur) && note(p) < note(meilleur)) meilleur = p;
   }
-  return meilleur!;
+  return etableAuPlusTot(meilleur!);
+}
+
+/**
+ * Une monture de l'étable et une capture de même couleur et de même sexe sont interchangeables :
+ * les montures de l'étable vont aux étapes les plus proches, les captures aux plus lointaines.
+ * Sans cela, une monture tout juste capturée pouvait servir à la séance 6 pendant que le plan
+ * demandait encore de capturer la même pour la séance 1.
+ */
+function etableAuPlusTot(plan: Plan): Plan {
+  const seance = seancesPlan(plan);
+  type Place = { etape: number; cote: 0 | 1; sexe: Sexe; couleur: string };
+  const sexeDe = (e: Etape, cote: 0 | 1): Sexe | undefined => {
+    const s = e.parents[cote];
+    if (s.type === "monture") return s.monture.sexe;
+    if (s.type === "capture") {
+      if (s.sexe) return s.sexe;
+      const autre = e.parents[cote === 0 ? 1 : 0];
+      return autre.type === "monture" ? autreSexe(autre.monture.sexe) : undefined;
+    }
+    return undefined;
+  };
+  const groupes = new Map<string, { places: Place[]; montures: Monture[] }>();
+  plan.etapes.forEach((e, i) =>
+    ([0, 1] as const).forEach((cote) => {
+      const s = e.parents[cote];
+      const libre = s.type === "monture" ? s.monture.etat !== "sterile" && !s.monture.id.startsWith(CAPTURE_VIRTUELLE) : s.type === "capture";
+      const sexe = sexeDe(e, cote);
+      if (!libre || !sexe) return;
+      const couleurSource = s.type === "monture" ? s.monture.couleur : (s as { couleur: string }).couleur;
+      const cle = `${couleurSource}|${sexe}`;
+      const g = groupes.get(cle) ?? { places: [], montures: [] };
+      groupes.set(cle, g);
+      g.places.push({ etape: i, cote, sexe, couleur: couleurSource });
+      if (s.type === "monture") g.montures.push(s.monture);
+    }),
+  );
+  for (const { places, montures } of groupes.values()) {
+    if (!montures.length || montures.length === places.length) continue;
+    places.sort((a, b) => seance[a.etape] - seance[b.etape] || a.etape - b.etape);
+    // Les places les plus proches reçoivent les montures ; parmi elles, les plus haut niveau vont aux
+    // étapes les plus importantes (comme la répartition par niveau du plan).
+    const pourEtable = places.slice(0, montures.length).sort((a, b) => plan.importance[b.etape] - plan.importance[a.etape] || a.etape - b.etape);
+    montures.sort((a, b) => b.niveau - a.niveau || Number(b.etat === "feconde") - Number(a.etat === "feconde"));
+    const poser = (p: Place, source: Source) => {
+      const e = plan.etapes[p.etape];
+      const parents = [...e.parents] as [Source, Source];
+      parents[p.cote] = source;
+      e.parents = parents;
+    };
+    pourEtable.forEach((p, k) => poser(p, { type: "monture", monture: montures[k] }));
+    places.slice(montures.length).forEach((p) => poser(p, { type: "capture", couleur: p.couleur, sexe: p.sexe }));
+  }
+  const immediates = plan.etapes
+    .map((e, i) => ({ e, i }))
+    .filter(({ e }) => e.parents.every((p) => p.type === "monture") && !e.alerteSexe)
+    .map(({ i }) => i);
+  return { ...plan, immediates };
 }
 
 function planifierAvecPoids(famille: Famille, montures: Monture[], obtenuesListe: string[], cible: string | null | undefined, poids: number, places: number): Plan {

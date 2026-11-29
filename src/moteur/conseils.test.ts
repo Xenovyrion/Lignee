@@ -237,6 +237,32 @@ describe("priorité du plan", () => {
   });
 });
 
+describe("montures capturées utilisées au plus tôt", () => {
+  it("aucune capture n'est demandée pour une séance plus proche qu'une monture identique de l'étable", () => {
+    for (const f of ["dragodinde", "muldo", "volkorne"] as const) {
+      const avant = planifier(f, [], []);
+      let k = 0;
+      // La moitié des captures prévues est faite.
+      const capturees = avant.etapes
+        .flatMap((e) => e.parents)
+        .filter((x) => x.type === "capture")
+        .filter(() => k++ % 2 === 0)
+        .map((x, i) => m((x as { couleur: string }).couleur, (x as { sexe?: Sexe }).sexe ?? (i % 2 ? "M" : "F"), { famille: f, etat: "fertile" }));
+      const apres = planifier(f, capturees, []);
+      const se = seancesDesEtapes(apres);
+      const dernierEtable = new Map<string, number>();
+      const premiereCapture = new Map<string, number>();
+      apres.etapes.forEach((e, i) =>
+        e.parents.forEach((s) => {
+          if (s.type === "monture") dernierEtable.set(s.monture.couleur + s.monture.sexe, Math.max(dernierEtable.get(s.monture.couleur + s.monture.sexe) ?? 0, se[i]));
+          if (s.type === "capture" && s.sexe) premiereCapture.set(s.couleur + s.sexe, Math.min(premiereCapture.get(s.couleur + s.sexe) ?? Infinity, se[i]));
+        }),
+      );
+      for (const [cle, s] of premiereCapture) if (dernierEtable.has(cle)) expect(dernierEtable.get(cle)!, `${f} ${cle}`).toBeLessThanOrEqual(s);
+    }
+  });
+});
+
 describe("stabilité du plan", () => {
   it("faire les captures demandées ne bouleverse pas le plan", () => {
     for (const f of ["dragodinde", "muldo", "volkorne"] as const) {
