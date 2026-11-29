@@ -1,6 +1,6 @@
 {
   "message": "aucune alerte",
-  "schemaVersion": 1,
   "color": "brightgreen",
-  "label": "VirusTotal"
+  "label": "VirusTotal",
+  "schemaVersion": 1
 }
