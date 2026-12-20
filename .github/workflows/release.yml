@@ -18,6 +18,18 @@ jobs:
         with: { workspaces: src-tauri }
       - run: npm ci
       - run: npm test
+      # Notes de version obligatoires : docs/notes/<tag>.md, dans le dépôt avec la version. Elles sont dans la
+      # release dès sa création, donc visibles dès que la mise à jour automatique installe la version.
+      - id: notes
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $f = "docs/notes/$env:TAG.md"
+          if (-not (Test-Path $f)) { Write-Error "Notes de version manquantes : $f"; exit 1 }
+          $texte = (Get-Content $f -Raw -Encoding utf8).Trim()
+          if (-not $texte) { Write-Error "Notes de version vides : $f"; exit 1 }
+          "texte<<FIN_NOTES`n$texte`nFIN_NOTES" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -27,6 +39,8 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Lignée ${{ github.ref_name }}
           releaseBody: |
+            ${{ steps.notes.outputs.texte }}
+
             ⬇ Nouvelle installation : prends le **.msi** ci-dessous. Le .exe sert aux mises à jour automatiques des installations existantes.
 
             🔒 Compilé automatiquement par GitHub Actions à partir du code public de ce dépôt ([journal de compilation](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})).

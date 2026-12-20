@@ -104,6 +104,14 @@ function Markdown({ texte }: { texte: string }) {
   );
 }
 
+/** a est-elle une version plus récente que b ? (1.0.10 > 1.0.9) */
+function plusRecente(a: string, b: string): boolean {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
 /** Fenêtre des nouveautés ; `miseEnAvant` : version à ouvrir en premier (celle qui vient d'être installée). */
 export function NotesDeVersion({ fermer, miseEnAvant }: { fermer: () => void; miseEnAvant?: string }) {
   const [notes, setNotes] = useState<NoteVersion[] | null>(null);
@@ -116,6 +124,10 @@ export function NotesDeVersion({ fermer, miseEnAvant }: { fermer: () => void; mi
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
   }, [fermer]);
+  // La version installée est amenée à l'écran à l'ouverture (si des versions plus récentes la précèdent).
+  useEffect(() => {
+    if (notes && installee) document.getElementById("version-courante")?.scrollIntoView({ block: "start" });
+  }, [notes, installee]);
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm" onClick={fermer}>
       <div className="apparition flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border-light bg-bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -138,14 +150,22 @@ export function NotesDeVersion({ fermer, miseEnAvant }: { fermer: () => void; mi
             </div>
           ) : (
             notes.map((n, i) => {
-              const courante = n.version === (miseEnAvant ?? installee);
-              // Les 3 dernières versions (et celle installée) sont dépliées, les plus anciennes repliées.
+              const reference = miseEnAvant ?? installee;
+              const courante = n.version === reference;
+              // Version installée mise en avant et dépliée, comme les plus récentes (mise à jour à venir) ;
+              // les anciennes sont repliées. Sans version connue (navigateur), seule la dernière est dépliée.
+              const ouverte = reference ? courante || plusRecente(n.version, reference) : i === 0;
               return (
-                <details key={n.version} open={i < 3 || courante} className={`group rounded-xl border p-4 ${courante ? "border-accent/60 bg-accent-dim" : "border-border bg-bg-secondary"}`}>
+                <details
+                  key={n.version}
+                  id={courante ? "version-courante" : undefined}
+                  open={ouverte}
+                  className={`group scroll-mt-2 rounded-xl border p-4 ${courante ? "border-accent/70 bg-accent-dim shadow-lg ring-1 ring-accent/40" : "border-border bg-bg-secondary"}`}
+                >
                   <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-2 group-open:mb-2 [&::-webkit-details-marker]:hidden">
                     <span className="text-xs text-text-muted transition-transform group-open:rotate-90">▶</span>
                     <span className="text-base font-bold">v{n.version}</span>
-                    {n.version === installee && <span className="rounded-full bg-status-ok/15 px-2 text-xs text-status-ok">installée</span>}
+                    {n.version === installee && <span className="rounded-full bg-status-ok/15 px-2 text-xs font-semibold text-status-ok">✓ installée</span>}
                     <span className="text-xs text-text-muted">{new Date(n.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span>
                     <span className="flex-1" />
                     <a href={n.url} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">
