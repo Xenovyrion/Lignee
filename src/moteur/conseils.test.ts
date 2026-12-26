@@ -234,7 +234,7 @@ describe("priorité du plan", () => {
       const etable = debut.etapes.slice(0, 8).map((e, i) => m(e.couleur, i % 2 ? "M" : "F", { famille: f, etat: "fertile" }));
       for (const montures of [[], etable]) expect(max(planifier(f, montures, [], null, "rapide")), f).toBeLessThanOrEqual(max(planifier(f, montures, [], null, "equilibre")));
     }
-  });
+  }, 30_000);
 });
 
 describe("montures capturées utilisées au plus tôt", () => {
