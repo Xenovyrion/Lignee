@@ -5,8 +5,6 @@ publiées est dans les [releases](../../releases).
 
 ## À faire
 
-- **Sauvegarde illisible** : si le fichier ne peut pas être lu au démarrage, Lignée repart d'une étable vide et
-  l'enregistre par-dessus. Garder le fichier d'origine et proposer la dernière copie automatique.
 - **Avertissements ESLint** : 48 à l'ajout de l'outil, à réduire peu à peu.
 
 ## Idées prioritaires
@@ -41,5 +39,7 @@ Avec la raison, pour ne pas y revenir sans fait nouveau.
 
 ## Fait
 
+- **Sauvegarde illisible** : le fichier abîmé n'est plus écrasé par une étable vide ; il est mis de côté et la dernière
+  copie automatique lisible est proposée (prochaine version).
 - **Relancer un enclos en un clic** : bouton « ↻ Même réglage » (1.0.27).
 - **Raccourcis clavier** : Ctrl+1 à Ctrl+7 pour les onglets, Ctrl+Z pour annuler (1.0.27).

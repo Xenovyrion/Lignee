@@ -21,6 +21,7 @@ import { NotesDeVersion } from "./ecrans/NotesDeVersion";
 import { chapitreDeLOnglet, CHAPITRES, Didacticiel, ProposerDidacticiel, type Chapitre } from "./ecrans/Didacticiel";
 import { construireDemo } from "./demo";
 import { BarreChargement } from "./ui";
+import { SauvegardeIllisible } from "./ecrans/SauvegardeIllisible";
 import { BandeauMiseAJour } from "./ecrans/BandeauMiseAJour";
 import { Lucioles } from "./effets";
 import { urlFond } from "./fond";
@@ -131,7 +132,7 @@ function BoutonAnnuler({ possibles }: { possibles: number }) {
 }
 
 export function App() {
-  const { s, setS, erreur } = useSauvegarde();
+  const { s, setS, erreur, illisible } = useSauvegarde();
   const [famille, setFamille] = useState<Famille>("dragodinde");
   const [onglet, setOnglet] = useState<Onglet>("actions");
   const [recherche, setRecherche] = useState(false);
@@ -219,6 +220,7 @@ export function App() {
       .then((v) => v && setNouveautes({ ouvert: true, version: v }))
       .catch(() => {});
   }, []);
+  if (!s && illisible) return <SauvegardeIllisible {...illisible} />;
   if (!s)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
