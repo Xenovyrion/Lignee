@@ -1,5 +1,6 @@
 // Copies de sécurité : sauvegardes automatiques (une par jour, dans AppData/sauvegardes, les 15
 // plus récentes gardées), export vers un fichier choisi et import d'un fichier exporté.
+import { ecrireSurDisque } from "./ecriture";
 import { nettoyerMontures, sauvegardeVide } from "./moteur/actions";
 import type { Sauvegarde } from "./moteur/types";
 
@@ -41,8 +42,7 @@ export async function copieAutomatique(s: Sauvegarde) {
   }
   const fs = await import("@tauri-apps/plugin-fs");
   const base = { baseDir: fs.BaseDirectory.AppData };
-  await fs.mkdir(DOSSIER, { ...base, recursive: true }).catch(() => {});
-  await fs.writeTextFile(`${DOSSIER}/lignee-${jour()}.json`, enTexte(s), base);
+  await ecrireSurDisque(`${DOSSIER}/lignee-${jour()}.json`, enTexte(s));
   const anciennes = (await listerCopies()).slice(GARDER);
   for (const c of anciennes) await fs.remove(`${DOSSIER}/${c.nom}`, base).catch(() => {});
 }

@@ -1,4 +1,5 @@
 mod cloud;
+mod ecriture;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -9,7 +10,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![cloud::dossiers_cloud, cloud::ecrire_copie_cloud, cloud::lister_copies_cloud, cloud::lire_copie_cloud])
+        .invoke_handler(tauri::generate_handler![cloud::dossiers_cloud, cloud::ecrire_copie_cloud, cloud::lister_copies_cloud, cloud::lire_copie_cloud, ecriture::ecrire_sauvegarde])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Lignée");
 }

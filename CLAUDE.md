@@ -39,8 +39,10 @@ npm test
 ## Sauvegarde
 
 - Fichier `lignee-sauvegarde.json` dans `%APPDATA%\io.github.xenovyrion.lignee`, réécrit après chaque changement.
+- La sauvegarde et les copies automatiques s'écrivent seulement par `src/ecriture.ts` (fichier temporaire puis
+  remplacement), jamais avec `writeTextFile` : une coupure laisserait un fichier tronqué.
 - Un nouveau champ a toujours une valeur par défaut, pour que les anciennes sauvegardes se lisent.
-- Tout changement de `stockage.ts`, `sauvegardes.ts` ou `cloud.ts` s'accompagne d'un test.
+- Tout changement de `stockage.ts`, `ecriture.ts`, `sauvegardes.ts` ou `cloud.ts` s'accompagne d'un test.
 
 ## Git et publication
 

@@ -41,5 +41,7 @@ Avec la raison, pour ne pas y revenir sans fait nouveau.
 
 - **Sauvegarde illisible** : le fichier abîmé n'est plus écrasé par une étable vide ; il est mis de côté et la dernière
   copie automatique lisible est proposée (prochaine version).
+- **Écriture sûre** : sauvegarde et copies automatiques passent par un fichier temporaire, pour qu'une coupure de
+  courant ne laisse pas un fichier tronqué (prochaine version).
 - **Relancer un enclos en un clic** : bouton « ↻ Même réglage » (1.0.27).
 - **Raccourcis clavier** : Ctrl+1 à Ctrl+7 pour les onglets, Ctrl+Z pour annuler (1.0.27).

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Sauvegarde } from "./moteur/types";
 import { ouvrirSauvegarde, remplacerIllisible, type CopieLisible, type Depot, type Ouverture } from "./ouverture";
 import { copieAutomatique, lireCopie, listerCopies } from "./sauvegardes";
+import { ecrireSurDisque } from "./ecriture";
 import { copieCloudPeriodique } from "./cloud";
 
 const FICHIER = "lignee-sauvegarde.json";
@@ -39,11 +40,8 @@ export interface Illisible {
 
 async function ecrire(s: Sauvegarde) {
   const texte = JSON.stringify(s, null, 1);
-  if (enTauri) {
-    const fs = await import("@tauri-apps/plugin-fs");
-    await fs.mkdir("", { baseDir: fs.BaseDirectory.AppData, recursive: true }).catch(() => {});
-    await fs.writeTextFile(FICHIER, texte, { baseDir: fs.BaseDirectory.AppData });
-  } else localStorage.setItem(FICHIER, texte);
+  if (enTauri) await ecrireSurDisque(FICHIER, texte);
+  else localStorage.setItem(FICHIER, texte);
 }
 
 /** État de l'application, chargé au démarrage et enregistré automatiquement à chaque modification. */

@@ -42,7 +42,7 @@ pub fn dossiers_cloud() -> Vec<DossierCloud> {
     l
 }
 
-fn nom_valide(nom: &str) -> bool {
+pub(crate) fn nom_valide(nom: &str) -> bool {
     let b = nom.as_bytes();
     nom.len() == 22
         && nom.starts_with("lignee-")
