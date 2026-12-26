@@ -115,6 +115,7 @@ Prérequis : Node.js 22+, Rust (stable) et les [prérequis Tauri pour Windows](h
 ```bash
 npm install
 npm test              # tests (moteur, simulation complète, sauvegardes)
+npm run lint          # analyse du code (ESLint)
 npm run tauri dev     # application de bureau
 npm run dev           # interface seule dans le navigateur (sauvegarde en localStorage)
 ```
