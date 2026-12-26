@@ -5,6 +5,8 @@ import { Bouton } from "../ui";
 
 const dateFr = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
 /** Écran de démarrage quand la sauvegarde existe mais ne se lit pas : rien n'est écrit avant un choix. */
 export function SauvegardeIllisible({ raison, copie, remplacer, reessayer }: Illisible) {
   const [occupe, setOccupe] = useState(false);
@@ -35,8 +37,8 @@ export function SauvegardeIllisible({ raison, copie, remplacer, reessayer }: Ill
         <p className="mt-2 text-xs text-text-muted">Détail : {raison}</p>
         {copie ? (
           <p className="mt-4 text-sm">
-            Dernière copie automatique : <b>{dateFr(copie.date)}</b> ({copie.sauvegarde.montures.length} montures, {total} couleurs obtenues). Ce que tu as fait
-            après cette copie n'y est pas.
+            Dernière copie automatique : <b>{dateFr(copie.date)}</b> ({pluriel(copie.sauvegarde.montures.length, "monture")}, {pluriel(total, "couleur")}).
+            Ce que tu as fait après cette copie n'y est pas.
           </p>
         ) : (
           <p className="mt-4 text-sm">Aucune copie automatique lisible n'a été trouvée.</p>
